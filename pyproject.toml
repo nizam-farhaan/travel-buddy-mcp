@@ -1,0 +1,15 @@
+[project]
+name = "travel-buddy-mcp"
+version = "0.1.0"
+description = "Travel Buddy: a beginner MCP server that plans trips with live data"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "mcp>=2.3,<3",
+    "requests>=2.34.2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
