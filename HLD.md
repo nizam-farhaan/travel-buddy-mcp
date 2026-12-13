@@ -20,12 +20,12 @@ On its own, Claude **can't** know tomorrow's weather or today's exchange rate. O
  ┌──────────┐      ┌────────────────┐      ┌────────────┐      ┌────────────────┐      ┌──────────────┐
  │ Student  │ ───► │ Claude Desktop │ ───► │ server.py  │ ───► │ travel_apis.py │ ───► │ 4 free APIs  │
  │ (asks)   │ ◄─── │ (the AI)       │ ◄─── │ (MCP layer)│ ◄─── │ (does the work)│ ◄─── │ on internet  │
- └──────────┘      └────────────────┘      └─────┬──────┘      └────────────────┘      └──────────────┘
-                                                 │
-                                                 ▼
-                                           ┌────────────┐
-                                           │ notes.json │  (trip notes saved on your computer)
-                                           └────────────┘
+ └──────────┘      └────────────────┘      └────────────┘      └───────┬────────┘      └──────────────┘
+                                                                           │
+                                                                           ▼
+                                                                     ┌────────────┐
+                                                                     │ notes.json │  (trip notes, on your computer)
+                                                                     └────────────┘
 ```
 
 ```mermaid
@@ -33,7 +33,7 @@ flowchart LR
     S[Student] --> C[Claude Desktop]
     C <-->|MCP over stdio| SRV[server.py<br/>MCP layer]
     SRV --> API[travel_apis.py<br/>plain Python]
-    SRV --> N[(notes.json)]
+    API --> N[(notes.json)]
     API --> W[Open-Meteo<br/>weather]
     API --> F[Frankfurter<br/>currency]
     API --> WK[Wikipedia<br/>city info]
@@ -48,7 +48,7 @@ flowchart LR
 | **Claude Desktop** | Understands the question, **decides** which tools to call, and writes the answer. | The waiter who takes your order |
 | **MCP (stdio)** | The agreed way Claude and our server talk: JSON messages over standard input/output. | The order slip |
 | **server.py** | Lists the tools, resources and prompt, and passes each request to the right function. | The kitchen's menu board |
-| **travel_apis.py** | Plain Python functions that call the APIs and keep only the useful parts of each reply. | The cooks |
+| **travel_apis.py** | Plain Python functions that call the APIs and keep only the useful parts of each reply. They also read and write the notes file. | The cooks |
 | **The 4 APIs** | Free websites with live data. No sign-up and no API key. | The suppliers |
 | **notes.json** | A small file on disk where trip notes are saved. | The kitchen's notebook |
 

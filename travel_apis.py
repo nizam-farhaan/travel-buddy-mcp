@@ -1,4 +1,4 @@
-"""The workers: plain Python functions that call free travel APIs.
+"""The workers: plain Python functions that call free travel APIs (and save trip notes).
 
 There is NO MCP in this file. Each function:
   1. calls one API with `requests`
@@ -6,6 +6,9 @@ There is NO MCP in this file. Each function:
   3. returns a small dict, or a "Sorry, ..." message if something goes wrong
 So you can test these functions on their own, without Claude.
 """
+
+import json
+from pathlib import Path
 
 import requests
 
@@ -114,3 +117,37 @@ def public_holidays(country_code: str, year: int) -> list | str:
     if response.status_code != 200:
         return f"Sorry, no holiday data for '{country_code}'. Use a 2-letter code like JP or US (not every country is covered)."
     return [{"date": h["date"], "name": h["name"], "local_name": h["localName"]} for h in response.json()]
+
+
+# ---------------------------------------------------------------------------
+# Trip notes: saved in notes.json, next to this file (no internet needed).
+# This is the only part of the project that CHANGES something on disk.
+# ---------------------------------------------------------------------------
+
+# Next to this file, NOT the "current folder": Claude Desktop starts us from its own folder.
+NOTES_FILE = Path(__file__).parent / "notes.json"
+
+
+def _read_notes() -> dict:
+    """All notes as {trip: [note, note, ...]}. An empty dict if nothing is saved yet."""
+    if not NOTES_FILE.exists():
+        return {}
+    return json.loads(NOTES_FILE.read_text(encoding="utf-8"))
+
+
+def save_note(trip: str, note: str) -> str:
+    """Add one note to a trip and save the file."""
+    trip = trip.strip().lower()   # "Tokyo" and "tokyo " are the same trip
+    notes = _read_notes()
+    notes.setdefault(trip, []).append(note)   # create the trip's list the first time
+    NOTES_FILE.write_text(json.dumps(notes, indent=2, ensure_ascii=False), encoding="utf-8")
+    return f"Saved. The '{trip}' trip now has {len(notes[trip])} note(s)."
+
+
+def list_notes(trip: str) -> list | str:
+    """All notes saved for one trip."""
+    trip = trip.strip().lower()
+    notes = _read_notes().get(trip)
+    if not notes:
+        return f"No notes saved for '{trip}' yet."
+    return notes

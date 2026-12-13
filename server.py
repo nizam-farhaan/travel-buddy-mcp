@@ -63,6 +63,26 @@ def public_holidays(country_code: str, year: int) -> list | str:
     return travel_apis.public_holidays(country_code, year)
 
 
+@mcp.tool()
+def save_note(trip: str, note: str) -> str:
+    """Save a note for a trip, e.g. something to pack or a place to visit.
+
+    This tool CHANGES data: only use it when the user asks to save or remember something.
+    Example: save_note("tokyo", "Pack an umbrella")
+    """
+    return travel_apis.save_note(trip, note)
+
+
+@mcp.tool()
+def list_notes(trip: str) -> list | str:
+    """Show all saved notes for a trip.
+
+    Use this when the user asks what they saved or planned for a trip.
+    Example: list_notes("tokyo")
+    """
+    return travel_apis.list_notes(trip)
+
+
 # Start the server when we run: uv run server.py
 # "stdio" = talk to Claude Desktop through standard input/output.
 if __name__ == "__main__":
