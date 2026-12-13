@@ -30,6 +30,39 @@ def get_weather(city: str) -> dict | str:
     return travel_apis.get_weather(city)
 
 
+@mcp.tool()
+def convert_currency(amount: float, from_currency: str, to_currency: str) -> dict | str:
+    """Convert money between currencies using today's exchange rate.
+
+    Use this for questions like "How much is 10,000 rupees in yen?".
+    Currencies are 3-letter codes, e.g. INR (Indian rupee), USD, EUR, JPY, GBP.
+    Example: convert_currency(10000, "INR", "JPY")
+    """
+    return travel_apis.convert_currency(amount, from_currency, to_currency)
+
+
+@mcp.tool()
+def about_city(city: str) -> dict | str:
+    """Get a short description of a city from Wikipedia.
+
+    Use this when the user asks what a place is like or wants background before a trip.
+    Example: about_city("Kyoto")
+    """
+    return travel_apis.about_city(city)
+
+
+@mcp.tool()
+def public_holidays(country_code: str, year: int) -> list | str:
+    """List the public holidays of a country in a given year.
+
+    Use this to check if a trip falls on a holiday (busy places, closed shops).
+    country_code is a 2-letter code, e.g. JP (Japan), US, GB, SG.
+    Note: some countries, including India, are not covered by this data.
+    Example: public_holidays("JP", 2026)
+    """
+    return travel_apis.public_holidays(country_code, year)
+
+
 # Start the server when we run: uv run server.py
 # "stdio" = talk to Claude Desktop through standard input/output.
 if __name__ == "__main__":

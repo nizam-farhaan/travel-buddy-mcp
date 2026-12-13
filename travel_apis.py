@@ -11,6 +11,9 @@ import requests
 
 TIMEOUT = 10   # seconds to wait for an API before giving up
 
+# Say who we are. Some APIs (like Wikipedia) block requests with no proper name.
+HEADERS = {"User-Agent": "travel-buddy-mcp/1.0 (student teaching project)"}
+
 
 def get_weather(city: str) -> dict | str:
     """3-day forecast for a city, from Open-Meteo."""
@@ -19,6 +22,7 @@ def get_weather(city: str) -> dict | str:
         places = requests.get(
             "https://geocoding-api.open-meteo.com/v1/search",
             params={"name": city, "count": 1},
+            headers=HEADERS,
             timeout=TIMEOUT,
         ).json()
         if "results" not in places:   # the API leaves out "results" when nothing matches
@@ -35,6 +39,7 @@ def get_weather(city: str) -> dict | str:
                 "timezone": "auto",       # dates in the city's own time zone
                 "forecast_days": 3,
             },
+            headers=HEADERS,
             timeout=TIMEOUT,
         ).json()
     except requests.RequestException:
@@ -51,3 +56,61 @@ def get_weather(city: str) -> dict | str:
             "rain_chance_percent": daily["precipitation_probability_max"][i],
         })
     return {"city": place["name"], "country": place["country"], "days": days}
+
+
+def convert_currency(amount: float, from_currency: str, to_currency: str) -> dict | str:
+    """Convert money using today's rates from Frankfurter (European Central Bank data)."""
+    from_currency, to_currency = from_currency.upper(), to_currency.upper()   # "inr" -> "INR"
+    if from_currency == to_currency:
+        return {"amount": amount, "from": from_currency, "to": to_currency, "result": amount}
+    try:
+        response = requests.get(
+            "https://api.frankfurter.dev/v1/latest",
+            params={"amount": amount, "from": from_currency, "to": to_currency},
+            headers=HEADERS,
+            timeout=TIMEOUT,
+        )
+    except requests.RequestException:
+        return "Sorry, the currency service isn't answering right now."
+    if response.status_code != 200:   # 404 = a currency code it doesn't know
+        return f"Sorry, I couldn't convert {from_currency} to {to_currency}. Check the 3-letter codes, e.g. INR, USD, JPY."
+    data = response.json()
+    return {"amount": amount, "from": from_currency, "to": to_currency,
+            "result": data["rates"][to_currency], "rate_date": data["date"]}
+
+
+def about_city(city: str) -> dict | str:
+    """A short summary of a city from Wikipedia."""
+    title = city.strip().replace(" ", "_")   # Wikipedia page names use _ for spaces
+    try:
+        response = requests.get(
+            f"https://en.wikipedia.org/api/rest_v1/page/summary/{title}",
+            headers=HEADERS,
+            timeout=TIMEOUT,
+        )
+    except requests.RequestException:
+        return "Sorry, Wikipedia isn't answering right now."
+    if response.status_code != 200:   # 404 = no page with that name
+        return f"Sorry, I couldn't find a Wikipedia page for '{city}'."
+    page = response.json()
+    if page["type"] == "disambiguation":   # e.g. "Mercury": planet, element or god?
+        return f"'{city}' could mean several things. Try a more specific name."
+    return {"title": page["title"], "description": page.get("description", ""),
+            "summary": page["extract"], "link": page["content_urls"]["desktop"]["page"]}
+
+
+def public_holidays(country_code: str, year: int) -> list | str:
+    """Public holidays in a country for one year, from Nager.Date."""
+    country_code = country_code.upper()
+    try:
+        response = requests.get(
+            f"https://date.nager.at/api/v3/PublicHolidays/{year}/{country_code}",
+            headers=HEADERS,
+            timeout=TIMEOUT,
+        )
+    except requests.RequestException:
+        return "Sorry, the holidays service isn't answering right now."
+    # 404 = unknown code; 204 = known country with no data (India, for example)
+    if response.status_code != 200:
+        return f"Sorry, no holiday data for '{country_code}'. Use a 2-letter code like JP or US (not every country is covered)."
+    return [{"date": h["date"], "name": h["name"], "local_name": h["localName"]} for h in response.json()]

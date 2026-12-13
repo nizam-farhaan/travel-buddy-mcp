@@ -145,7 +145,7 @@ sequenceDiagram
 |---|---|
 | City not found (`"Xyzzy"`) | *"Sorry, I couldn't find a city called 'Xyzzy'."* |
 | Unknown currency (`"ABC"`) | *"Sorry, I couldn't convert ABC to JPY …"* |
-| Wrong country code (`"XX"`) | *"Sorry, no holidays found for 'XX'. Use a 2-letter code like JP or IN."* |
+| Wrong or uncovered country code (`"XX"`, or `"IN"`: India isn't in this data) | *"Sorry, no holiday data for 'XX'. Use a 2-letter code like JP or US …"* |
 | No internet / API down | *"Sorry, the … service isn't answering right now."* |
 
 ## 9. Words to know
