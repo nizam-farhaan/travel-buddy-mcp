@@ -119,6 +119,15 @@ def public_holidays(country_code: str, year: int) -> list | str:
     return [{"date": h["date"], "name": h["name"], "local_name": h["localName"]} for h in response.json()]
 
 
+def list_currencies() -> dict | str:
+    """All currency codes Frankfurter supports, e.g. {"INR": "Indian Rupee", ...}."""
+    try:
+        response = requests.get("https://api.frankfurter.dev/v1/currencies", headers=HEADERS, timeout=TIMEOUT)
+    except requests.RequestException:
+        return "Sorry, the currency service isn't answering right now."
+    return response.json()
+
+
 # ---------------------------------------------------------------------------
 # Trip notes: saved in notes.json, next to this file (no internet needed).
 # This is the only part of the project that CHANGES something on disk.

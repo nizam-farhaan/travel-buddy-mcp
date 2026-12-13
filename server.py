@@ -83,6 +83,24 @@ def list_notes(trip: str) -> list | str:
     return travel_apis.list_notes(trip)
 
 
+# ---------------------------------------------------------------------------
+# Resources: data the app (or user) can READ. Claude doesn't "call" these;
+# the app loads them, like opening a reference page.
+# ---------------------------------------------------------------------------
+
+@mcp.resource("travel://currencies")
+def currencies() -> dict | str:
+    """Every currency code the converter understands, with its full name."""
+    return travel_apis.list_currencies()
+
+
+# {trip} in the address makes this a TEMPLATE: travel://notes/tokyo, travel://notes/paris, ...
+@mcp.resource("travel://notes/{trip}")
+def trip_notes(trip: str) -> list | str:
+    """The saved notes for one trip."""
+    return travel_apis.list_notes(trip)
+
+
 # Start the server when we run: uv run server.py
 # "stdio" = talk to Claude Desktop through standard input/output.
 if __name__ == "__main__":
