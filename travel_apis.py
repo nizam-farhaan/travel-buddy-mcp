@@ -48,6 +48,9 @@ def get_weather(city: str) -> dict | str:
     except requests.RequestException:
         return "Sorry, the weather service isn't answering right now."
 
+    if "daily" not in forecast:   # the API answered with an error instead of a forecast
+        return "Sorry, the weather service couldn't make a forecast for that place."
+
     # Step 3: keep only what Claude needs, one small dict per day.
     daily = forecast["daily"]
     days = []

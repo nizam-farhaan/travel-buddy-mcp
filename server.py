@@ -101,6 +101,26 @@ def trip_notes(trip: str) -> list | str:
     return travel_apis.list_notes(trip)
 
 
+# ---------------------------------------------------------------------------
+# Prompt: a ready-made instruction the USER picks from a menu in the app.
+# It is just text: it tells Claude which tools to use, in which order.
+# ---------------------------------------------------------------------------
+
+@mcp.prompt()
+def plan_trip(city: str, country_code: str, budget: str = "10000 INR") -> str:
+    """Plan a short trip to a city using live weather, money, holiday and city information."""
+    return f"""Help me plan a trip to {city} (country code {country_code}). My budget is {budget}.
+
+Use the Travel Buddy tools:
+1. about_city to tell me briefly what {city} is like.
+2. get_weather for the next 3 days, and tell me what to wear.
+3. convert_currency to show my budget in the local currency.
+4. public_holidays for {country_code} this year, and warn me about any holiday in the next 2 weeks.
+5. save_note with the 3 most useful tips, under the trip name "{city}".
+
+Only use numbers that the tools return. If a tool says "Sorry", tell me and carry on."""
+
+
 # Start the server when we run: uv run server.py
 # "stdio" = talk to Claude Desktop through standard input/output.
 if __name__ == "__main__":
